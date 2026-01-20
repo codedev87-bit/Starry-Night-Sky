@@ -1,0 +1,2169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Starry Night Sky</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .sky {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            background: 
+                /* Subtle nebula hints */
+                radial-gradient(ellipse 80% 50% at 20% 60%, rgba(40, 20, 60, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse 60% 40% at 70% 30%, rgba(20, 40, 60, 0.06) 0%, transparent 50%),
+                radial-gradient(ellipse 50% 70% at 85% 70%, rgba(50, 30, 50, 0.05) 0%, transparent 50%),
+                /* Main sky gradient */
+                linear-gradient(
+                    to bottom,
+                    #000001 0%,
+                    #010204 5%,
+                    #020408 12%,
+                    #030610 22%,
+                    #050918 35%,
+                    #070c20 48%,
+                    #091028 62%,
+                    #0b1330 76%,
+                    #0d1638 88%,
+                    #0f1940 100%
+                );
+            overflow: hidden;
+        }
+
+        /* Star field canvas layers */
+        #bgStarCanvas, #fgStarCanvas, #galaxyCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Atmospheric glow at horizon */
+        .atmosphere {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 30%;
+            background: linear-gradient(
+                to top,
+                rgba(18, 28, 55, 0.6) 0%,
+                rgba(15, 24, 48, 0.4) 15%,
+                rgba(12, 20, 40, 0.25) 35%,
+                rgba(8, 15, 30, 0.12) 55%,
+                rgba(5, 10, 20, 0.05) 75%,
+                transparent 100%
+            );
+            pointer-events: none;
+        }
+
+        /* Subtle airglow bands - green oxygen emission */
+        .airglow {
+            position: absolute;
+            bottom: 12%;
+            left: 0;
+            width: 100%;
+            height: 25%;
+            background: linear-gradient(
+                to top,
+                transparent 0%,
+                rgba(30, 80, 50, 0.025) 20%,
+                rgba(40, 100, 60, 0.04) 40%,
+                rgba(35, 90, 55, 0.035) 60%,
+                rgba(25, 70, 45, 0.02) 80%,
+                transparent 100%
+            );
+            pointer-events: none;
+            animation: airglowPulse 8s ease-in-out infinite;
+        }
+
+        @keyframes airglowPulse {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1.1; }
+        }
+
+        /* Zodiacal light - sunlight scattered by interplanetary dust */
+        .zodiacal-light {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60%;
+            height: 45%;
+            background: radial-gradient(
+                ellipse 50% 100% at 50% 100%,
+                rgba(255, 250, 230, 0.06) 0%,
+                rgba(255, 245, 210, 0.04) 20%,
+                rgba(255, 240, 200, 0.025) 40%,
+                rgba(200, 190, 170, 0.012) 60%,
+                transparent 80%
+            );
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        /* Subtle Milky Way band enhancement */
+        .milky-way {
+            position: absolute;
+            top: 0;
+            left: -10%;
+            width: 120%;
+            height: 100%;
+            background: linear-gradient(
+                135deg,
+                transparent 0%,
+                transparent 30%,
+                rgba(180, 190, 210, 0.02) 40%,
+                rgba(200, 210, 230, 0.035) 45%,
+                rgba(220, 225, 240, 0.04) 50%,
+                rgba(200, 210, 230, 0.035) 55%,
+                rgba(180, 190, 210, 0.02) 60%,
+                transparent 70%,
+                transparent 100%
+            );
+            pointer-events: none;
+            transform: rotate(-15deg) translateY(-20%);
+        }
+
+        /* Cosmic dust clouds */
+        .cosmic-dust {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(ellipse 30% 20% at 15% 25%, rgba(60, 40, 80, 0.03) 0%, transparent 70%),
+                radial-gradient(ellipse 25% 30% at 75% 60%, rgba(40, 50, 80, 0.025) 0%, transparent 70%),
+                radial-gradient(ellipse 35% 25% at 55% 15%, rgba(50, 40, 70, 0.02) 0%, transparent 70%),
+                radial-gradient(ellipse 20% 35% at 85% 30%, rgba(45, 55, 85, 0.02) 0%, transparent 70%);
+            pointer-events: none;
+            animation: dustDrift 120s ease-in-out infinite;
+        }
+
+        @keyframes dustDrift {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(5px, 3px); }
+            50% { transform: translate(0, 6px); }
+            75% { transform: translate(-5px, 3px); }
+        }
+
+        /* Moon */
+        .moon-container {
+            position: absolute;
+            top: 6%;
+            right: 10%;
+            width: 100px;
+            height: 100px;
+            z-index: 10;
+        }
+
+        .moon-outer-glow {
+            position: absolute;
+            width: 600%;
+            height: 600%;
+            top: -250%;
+            left: -250%;
+            background: radial-gradient(
+                circle,
+                rgba(255, 252, 235, 0.1) 0%,
+                rgba(255, 250, 225, 0.06) 10%,
+                rgba(255, 248, 210, 0.035) 20%,
+                rgba(240, 235, 200, 0.02) 35%,
+                rgba(200, 200, 180, 0.01) 50%,
+                transparent 70%
+            );
+            pointer-events: none;
+            animation: moonGlowPulse 15s ease-in-out infinite;
+        }
+
+        @keyframes moonGlowPulse {
+            0%, 100% { opacity: 0.9; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.02); }
+        }
+
+        .moon-glow {
+            position: absolute;
+            width: 300%;
+            height: 300%;
+            top: -100%;
+            left: -100%;
+            background: radial-gradient(
+                circle,
+                rgba(255, 253, 240, 0.25) 0%,
+                rgba(255, 252, 230, 0.15) 15%,
+                rgba(255, 250, 215, 0.08) 30%,
+                rgba(255, 248, 200, 0.04) 50%,
+                transparent 70%
+            );
+            pointer-events: none;
+        }
+
+        /* Corona effect - light scattering in atmosphere */
+        .moon-corona {
+            position: absolute;
+            width: 180%;
+            height: 180%;
+            top: -40%;
+            left: -40%;
+            border-radius: 50%;
+            background: radial-gradient(
+                circle,
+                transparent 45%,
+                rgba(255, 250, 230, 0.08) 50%,
+                rgba(255, 248, 220, 0.12) 52%,
+                rgba(255, 245, 200, 0.08) 55%,
+                rgba(255, 240, 180, 0.04) 60%,
+                transparent 70%
+            );
+            pointer-events: none;
+        }
+
+        .moon {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(
+                circle at 32% 32%,
+                #fffff8 0%,
+                #fafae8 10%,
+                #f0eed8 22%,
+                #e2e0c8 38%,
+                #d0ceb8 52%,
+                #bab8a5 68%,
+                #a5a392 82%,
+                #959385 95%,
+                #858378 100%
+            );
+            box-shadow: 
+                0 0 8px 2px rgba(255, 253, 235, 0.6),
+                0 0 20px 4px rgba(255, 252, 225, 0.35),
+                0 0 40px 8px rgba(255, 250, 210, 0.2),
+                0 0 60px 15px rgba(255, 248, 190, 0.1),
+                inset -10px -8px 25px rgba(70, 65, 50, 0.35),
+                inset -18px -15px 45px rgba(50, 45, 35, 0.25),
+                /* Earthshine - subtle blue light on dark limb */
+                inset 12px 10px 30px rgba(100, 150, 200, 0.08);
+            overflow: hidden;
+        }
+
+        /* Earthshine glow on moon's dark side */
+        .moon-earthshine {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(
+                circle at 75% 70%,
+                rgba(80, 130, 180, 0.06) 0%,
+                rgba(60, 110, 160, 0.04) 30%,
+                transparent 60%
+            );
+            pointer-events: none;
+        }
+
+        /* Realistic moon surface */
+        .moon-surface {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            overflow: hidden;
+        }
+
+        .maria {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(2px);
+        }
+
+        .maria-1 { 
+            width: 35%; height: 30%; top: 18%; left: 12%;
+            background: radial-gradient(ellipse at 40% 40%, rgba(90, 85, 70, 0.4), rgba(100, 95, 80, 0.2), transparent);
+        }
+        .maria-2 { 
+            width: 45%; height: 35%; top: 40%; left: 20%;
+            background: radial-gradient(ellipse at 50% 50%, rgba(85, 80, 65, 0.45), rgba(95, 90, 75, 0.25), transparent);
+        }
+        .maria-3 { 
+            width: 25%; height: 22%; top: 28%; left: 50%;
+            background: radial-gradient(ellipse at 45% 45%, rgba(95, 90, 75, 0.35), rgba(105, 100, 85, 0.15), transparent);
+        }
+        .maria-4 { 
+            width: 20%; height: 18%; top: 55%; left: 55%;
+            background: radial-gradient(ellipse at 50% 50%, rgba(88, 83, 68, 0.3), transparent);
+        }
+        .maria-5 { 
+            width: 15%; height: 14%; top: 12%; left: 40%;
+            background: radial-gradient(ellipse, rgba(92, 87, 72, 0.25), transparent);
+        }
+
+        .crater {
+            position: absolute;
+            border-radius: 50%;
+            box-shadow: inset 1px 1px 3px rgba(0,0,0,0.25), inset -1px -1px 2px rgba(255,255,255,0.1);
+        }
+
+        .crater-1 { width: 18%; height: 18%; top: 15%; left: 20%; background: radial-gradient(ellipse at 35% 35%, rgba(140,135,120,0.5), rgba(120,115,100,0.6), rgba(100,95,80,0.4)); }
+        .crater-2 { width: 12%; height: 12%; top: 38%; left: 12%; background: radial-gradient(ellipse at 35% 35%, rgba(135,130,115,0.4), rgba(115,110,95,0.5)); }
+        .crater-3 { width: 22%; height: 20%; top: 55%; left: 30%; background: radial-gradient(ellipse at 40% 40%, rgba(130,125,110,0.45), rgba(110,105,90,0.55), rgba(95,90,75,0.3)); }
+        .crater-4 { width: 8%; height: 8%; top: 25%; left: 55%; background: radial-gradient(ellipse at 35% 35%, rgba(145,140,125,0.35), rgba(125,120,105,0.45)); }
+        .crater-5 { width: 14%; height: 13%; top: 68%; left: 55%; background: radial-gradient(ellipse at 38% 38%, rgba(138,133,118,0.4), rgba(118,113,98,0.5)); }
+        .crater-6 { width: 6%; height: 6%; top: 22%; left: 68%; background: radial-gradient(ellipse at 35% 35%, rgba(150,145,130,0.3), rgba(130,125,110,0.4)); }
+        .crater-7 { width: 10%; height: 10%; top: 45%; left: 48%; background: radial-gradient(ellipse at 36% 36%, rgba(142,137,122,0.35), rgba(122,117,102,0.45)); }
+        .crater-8 { width: 5%; height: 5%; top: 10%; left: 35%; background: radial-gradient(ellipse at 35% 35%, rgba(155,150,135,0.25), rgba(135,130,115,0.35)); }
+        .crater-9 { width: 7%; height: 7%; top: 75%; left: 40%; background: radial-gradient(ellipse at 35% 35%, rgba(148,143,128,0.3), rgba(128,123,108,0.4)); }
+        .crater-10 { width: 4%; height: 4%; top: 32%; left: 72%; background: radial-gradient(ellipse at 35% 35%, rgba(160,155,140,0.2), rgba(140,135,120,0.3)); }
+
+        /* Subtle moon texture overlay */
+        .moon-texture {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            opacity: 0.08;
+            mix-blend-mode: overlay;
+        }
+
+        /* ========== EARTH ========== */
+        .earth-container {
+            position: absolute;
+            bottom: -12%;
+            left: -8%;
+            width: 380px;
+            height: 380px;
+            z-index: 15;
+        }
+
+        /* Earth's outer atmospheric glow */
+        .earth-outer-glow {
+            position: absolute;
+            width: 180%;
+            height: 180%;
+            top: -40%;
+            left: -40%;
+            background: radial-gradient(
+                circle,
+                rgba(100, 180, 255, 0.15) 30%,
+                rgba(80, 150, 255, 0.08) 45%,
+                rgba(60, 120, 220, 0.04) 55%,
+                rgba(40, 100, 200, 0.02) 65%,
+                transparent 75%
+            );
+            pointer-events: none;
+        }
+
+        /* Earth's atmosphere (blue limb) */
+        .earth-atmosphere {
+            position: absolute;
+            width: 118%;
+            height: 118%;
+            top: -9%;
+            left: -9%;
+            border-radius: 50%;
+            background: radial-gradient(
+                circle at 35% 35%,
+                transparent 38%,
+                rgba(120, 200, 255, 0.08) 42%,
+                rgba(100, 180, 255, 0.18) 45%,
+                rgba(80, 160, 255, 0.35) 48%,
+                rgba(60, 140, 255, 0.45) 50%,
+                rgba(40, 120, 240, 0.25) 52%,
+                rgba(30, 100, 220, 0.1) 55%,
+                transparent 60%
+            );
+            pointer-events: none;
+            animation: atmosphereGlow 10s ease-in-out infinite;
+        }
+
+        @keyframes atmosphereGlow {
+            0%, 100% { opacity: 0.95; }
+            50% { opacity: 1.05; }
+        }
+
+        /* Main Earth sphere */
+        .earth {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            /* Realistic ocean with depth variations */
+            background: 
+                radial-gradient(circle at 35% 35%, rgba(255,255,255,0.1) 0%, transparent 25%),
+                radial-gradient(
+                    circle at 35% 35%,
+                    #5cb8ff 0%,
+                    #3da5f0 15%,
+                    #2890dd 30%,
+                    #1a75c4 45%,
+                    #0f5a9d 60%,
+                    #084578 75%,
+                    #052d55 88%,
+                    #031d38 100%
+                );
+            box-shadow:
+                inset -35px -30px 70px rgba(0, 15, 40, 0.7),
+                inset -20px -15px 40px rgba(0, 25, 60, 0.4),
+                inset 20px 18px 50px rgba(180, 220, 255, 0.12),
+                inset 8px 8px 25px rgba(255, 255, 255, 0.08),
+                0 0 50px 12px rgba(80, 160, 255, 0.25),
+                0 0 100px 25px rgba(60, 140, 255, 0.12),
+                0 0 150px 40px rgba(40, 120, 255, 0.06);
+            overflow: hidden;
+        }
+
+        @keyframes earthRotate {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        /* Continental masses - enhanced realism */
+        .earth-surface {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            overflow: hidden;
+        }
+
+        /* North America - with terrain variation */
+        .continent-na {
+            position: absolute;
+            width: 28%;
+            height: 26%;
+            top: 17%;
+            left: 11%;
+            background: 
+                radial-gradient(ellipse 40% 30% at 30% 70%, #2d6b30 0%, transparent 70%),
+                radial-gradient(ellipse 50% 40% at 70% 30%, #4a8a4d 0%, transparent 60%),
+                linear-gradient(
+                    145deg,
+                    #3a7a3d 0%,
+                    #4d9450 20%,
+                    #5aa55d 35%,
+                    #4d9450 50%,
+                    #3a7a3d 65%,
+                    #2d6530 80%,
+                    #256028 100%
+                );
+            border-radius: 45% 55% 50% 48% / 52% 45% 58% 48%;
+            transform: rotate(-12deg);
+            box-shadow: 
+                inset 3px 3px 10px rgba(255,255,255,0.12),
+                inset -2px -2px 8px rgba(0,50,0,0.2);
+            opacity: 0.88;
+        }
+
+        /* South America - Amazon rainforest darker */
+        .continent-sa {
+            position: absolute;
+            width: 14%;
+            height: 30%;
+            top: 44%;
+            left: 23%;
+            background: 
+                radial-gradient(ellipse 80% 50% at 50% 30%, #2d6b30 0%, transparent 60%),
+                linear-gradient(
+                    175deg,
+                    #4d9450 0%,
+                    #3a7a3d 25%,
+                    #2d6530 50%,
+                    #4d9450 75%,
+                    #3a7a3d 100%
+                );
+            border-radius: 48% 52% 58% 42% / 28% 32% 68% 72%;
+            transform: rotate(8deg);
+            box-shadow: inset 2px 2px 8px rgba(255,255,255,0.1);
+            opacity: 0.88;
+        }
+
+        /* Europe/Africa mass - Sahara desert prominent */
+        .continent-eu-af {
+            position: absolute;
+            width: 20%;
+            height: 52%;
+            top: 14%;
+            left: 46%;
+            background: 
+                /* Sahara */
+                radial-gradient(ellipse 90% 40% at 50% 45%, #d4b87a 0%, #c9a86c 40%, transparent 70%),
+                /* Europe forests */
+                radial-gradient(ellipse 80% 50% at 45% 15%, #4a8a4d 0%, transparent 50%),
+                /* Central Africa */
+                radial-gradient(ellipse 60% 40% at 50% 75%, #3a7a3d 0%, transparent 60%),
+                linear-gradient(
+                    180deg,
+                    #4d9450 0%,
+                    #5aa55d 12%,
+                    #c4a060 28%,
+                    #d9c080 42%,
+                    #c4a060 55%,
+                    #4d9450 72%,
+                    #3a7a3d 88%,
+                    #2d6530 100%
+                );
+            border-radius: 52% 48% 45% 55% / 32% 28% 72% 68%;
+            transform: rotate(3deg);
+            opacity: 0.88;
+        }
+
+        /* Asia - with Himalayas and Siberian taiga */
+        .continent-asia {
+            position: absolute;
+            width: 36%;
+            height: 32%;
+            top: 10%;
+            left: 56%;
+            background: 
+                /* Himalayas - snowy peaks */
+                radial-gradient(ellipse 40% 15% at 35% 75%, rgba(255,255,255,0.6) 0%, transparent 70%),
+                /* Siberian taiga */
+                radial-gradient(ellipse 60% 40% at 50% 25%, #3a6a3d 0%, transparent 60%),
+                /* Middle East deserts */
+                radial-gradient(ellipse 30% 35% at 15% 70%, #c9a86c 0%, transparent 60%),
+                /* Southeast Asia */
+                radial-gradient(ellipse 35% 30% at 80% 80%, #4d9450 0%, transparent 60%),
+                linear-gradient(
+                    95deg,
+                    #4d9450 0%,
+                    #5aa55d 15%,
+                    #4a8a4d 30%,
+                    #c4a060 50%,
+                    #4d9450 70%,
+                    #3a7a3d 85%,
+                    #2d6530 100%
+                );
+            border-radius: 58% 42% 38% 62% / 48% 52% 48% 52%;
+            transform: rotate(-6deg);
+            opacity: 0.88;
+        }
+
+        /* Australia - red outback center */
+        .continent-aus {
+            position: absolute;
+            width: 13%;
+            height: 11%;
+            top: 60%;
+            left: 76%;
+            background: 
+                radial-gradient(ellipse 60% 60% at 50% 50%, #c4603a 0%, transparent 60%),
+                linear-gradient(
+                    140deg,
+                    #b89860 0%,
+                    #c9a86c 30%,
+                    #d4b87a 50%,
+                    #c9a86c 70%,
+                    #a08050 100%
+                );
+            border-radius: 48% 52% 50% 50% / 45% 55% 45% 55%;
+            transform: rotate(12deg);
+            opacity: 0.88;
+        }
+
+        /* Ice caps - more realistic */
+        .ice-cap-north {
+            position: absolute;
+            width: 28%;
+            height: 10%;
+            top: 1%;
+            left: 36%;
+            background: 
+                radial-gradient(ellipse 100% 100% at 50% 100%, rgba(255,255,255,0.98) 0%, rgba(240,250,255,0.9) 40%, rgba(220,240,255,0.5) 70%, transparent 100%);
+            border-radius: 50%;
+            filter: blur(0.5px);
+        }
+
+        .ice-cap-south {
+            position: absolute;
+            width: 30%;
+            height: 10%;
+            bottom: 0%;
+            left: 35%;
+            background: radial-gradient(
+                ellipse,
+                rgba(255, 255, 255, 0.9) 0%,
+                rgba(240, 248, 255, 0.7) 50%,
+                rgba(220, 240, 255, 0.3) 80%,
+                transparent 100%
+            );
+            border-radius: 50%;
+            filter: blur(1px);
+        }
+
+        /* Cloud layer - more realistic swirling patterns */
+        .earth-clouds {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background:
+                /* Hurricane/cyclone patterns */
+                radial-gradient(ellipse 15% 15% at 25% 40%, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0.3) 40%, transparent 70%),
+                /* Cloud bands */
+                radial-gradient(ellipse 30% 6% at 20% 22%, rgba(255,255,255,0.65) 0%, transparent 70%),
+                radial-gradient(ellipse 35% 8% at 55% 18%, rgba(255,255,255,0.6) 0%, transparent 70%),
+                radial-gradient(ellipse 25% 5% at 78% 30%, rgba(255,255,255,0.5) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 7% at 35% 50%, rgba(255,255,255,0.55) 0%, transparent 70%),
+                radial-gradient(ellipse 28% 6% at 60% 58%, rgba(255,255,255,0.5) 0%, transparent 70%),
+                radial-gradient(ellipse 20% 5% at 82% 48%, rgba(255,255,255,0.45) 0%, transparent 70%),
+                radial-gradient(ellipse 32% 8% at 18% 68%, rgba(255,255,255,0.45) 0%, transparent 70%),
+                radial-gradient(ellipse 22% 6% at 45% 72%, rgba(255,255,255,0.4) 0%, transparent 70%),
+                /* Wispy high-altitude clouds */
+                radial-gradient(ellipse 45% 4% at 40% 35%, rgba(255,255,255,0.35) 0%, transparent 80%),
+                radial-gradient(ellipse 35% 3% at 70% 42%, rgba(255,255,255,0.3) 0%, transparent 80%);
+            animation: cloudsMove 200s linear infinite;
+            opacity: 0.92;
+        }
+
+        @keyframes cloudsMove {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Earth's terminator (day/night boundary) - more realistic */
+        .earth-shadow {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(
+                118deg,
+                transparent 0%,
+                transparent 40%,
+                rgba(0, 5, 15, 0.15) 45%,
+                rgba(0, 8, 25, 0.35) 48%,
+                rgba(0, 10, 30, 0.55) 51%,
+                rgba(0, 8, 25, 0.75) 55%,
+                rgba(0, 5, 18, 0.88) 62%,
+                rgba(0, 3, 12, 0.95) 72%,
+                rgba(0, 2, 8, 0.98) 85%,
+                #000103 100%
+            );
+            pointer-events: none;
+        }
+
+        /* Twilight zone - red/orange glow at terminator */
+        .earth-twilight {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(
+                118deg,
+                transparent 0%,
+                transparent 44%,
+                rgba(255, 150, 80, 0.08) 47%,
+                rgba(255, 120, 60, 0.12) 49%,
+                rgba(255, 100, 50, 0.1) 51%,
+                rgba(255, 80, 40, 0.06) 53%,
+                transparent 58%
+            );
+            pointer-events: none;
+        }
+
+        /* City lights on night side - more realistic clustering */
+        .earth-lights {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background:
+                /* Europe cluster */
+                radial-gradient(circle 3px at 58% 28%, rgba(255,225,150,0.85) 0%, transparent 100%),
+                radial-gradient(circle 2px at 60% 30%, rgba(255,220,140,0.7) 0%, transparent 100%),
+                radial-gradient(circle 2px at 56% 32%, rgba(255,230,160,0.65) 0%, transparent 100%),
+                radial-gradient(circle 1.5px at 62% 27%, rgba(255,215,130,0.6) 0%, transparent 100%),
+                /* Asia cluster */
+                radial-gradient(circle 4px at 75% 35%, rgba(255,220,150,0.8) 0%, transparent 100%),
+                radial-gradient(circle 3px at 78% 32%, rgba(255,225,155,0.7) 0%, transparent 100%),
+                radial-gradient(circle 2px at 72% 38%, rgba(255,210,140,0.6) 0%, transparent 100%),
+                radial-gradient(circle 2px at 80% 40%, rgba(255,230,160,0.55) 0%, transparent 100%),
+                /* India */
+                radial-gradient(circle 3px at 70% 45%, rgba(255,220,145,0.7) 0%, transparent 100%),
+                radial-gradient(circle 2px at 68% 48%, rgba(255,215,140,0.5) 0%, transparent 100%),
+                /* Middle East */
+                radial-gradient(circle 2px at 62% 40%, rgba(255,225,155,0.6) 0%, transparent 100%),
+                radial-gradient(circle 1.5px at 65% 42%, rgba(255,220,150,0.5) 0%, transparent 100%),
+                /* Africa sparse */
+                radial-gradient(circle 2px at 55% 52%, rgba(255,210,140,0.45) 0%, transparent 100%),
+                radial-gradient(circle 1.5px at 58% 58%, rgba(255,215,145,0.4) 0%, transparent 100%),
+                /* Australia */
+                radial-gradient(circle 2px at 82% 62%, rgba(255,220,150,0.5) 0%, transparent 100%),
+                radial-gradient(circle 1.5px at 85% 65%, rgba(255,215,145,0.4) 0%, transparent 100%);
+            opacity: 0.95;
+            animation: lightsFlicker 5s ease-in-out infinite;
+        }
+
+        @keyframes lightsFlicker {
+            0%, 100% { opacity: 0.85; }
+            50% { opacity: 0.95; }
+        }
+
+        /* Earth's specular highlight (sun reflection on ocean) */
+        .earth-specular {
+            position: absolute;
+            width: 40%;
+            height: 40%;
+            top: 10%;
+            left: 8%;
+            border-radius: 50%;
+            background: radial-gradient(
+                ellipse at 50% 50%,
+                rgba(255, 255, 255, 0.25) 0%,
+                rgba(200, 230, 255, 0.15) 30%,
+                transparent 70%
+            );
+            transform: rotate(-30deg);
+            pointer-events: none;
+        }
+
+        /* Launch pad indicator */
+        .launch-site {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            top: 25%;
+            left: 30%;
+            background: radial-gradient(
+                circle,
+                rgba(255, 200, 100, 0.9) 0%,
+                rgba(255, 150, 50, 0.6) 50%,
+                transparent 100%
+            );
+            border-radius: 50%;
+            animation: launchGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes launchGlow {
+            0%, 100% { transform: scale(1); opacity: 0.7; }
+            50% { transform: scale(1.5); opacity: 1; }
+        }
+
+        /* Shooting stars / Meteors - more realistic */
+        .shooting-star {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: radial-gradient(circle, #fff 0%, rgba(255,250,230,0.9) 40%, rgba(255,200,100,0.6) 100%);
+            border-radius: 50%;
+            opacity: 0;
+            box-shadow: 
+                0 0 6px 2px rgba(255, 255, 255, 0.95),
+                0 0 12px 4px rgba(255, 240, 200, 0.6),
+                0 0 20px 6px rgba(255, 180, 100, 0.3);
+        }
+
+        /* Meteor head - bright leading point */
+        .meteor-head {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #fff;
+            border-radius: 50%;
+            top: -1px;
+            left: -1px;
+            box-shadow: 0 0 4px 2px rgba(255,255,255,0.9);
+        }
+
+        .shooting-star::before {
+            content: '';
+            position: absolute;
+            width: 180px;
+            height: 3px;
+            background: linear-gradient(
+                to right, 
+                rgba(255,255,255,0.95) 0%,
+                rgba(255,250,230,0.8) 5%,
+                rgba(255,220,150,0.5) 15%,
+                rgba(200,180,255,0.3) 35%,
+                rgba(150,160,255,0.15) 55%,
+                rgba(100,120,200,0.05) 75%,
+                transparent 100%
+            );
+            transform: translateX(-100%);
+            top: 0px;
+            border-radius: 2px 0 0 2px;
+            filter: blur(0.5px);
+        }
+
+        /* Secondary trail - ionization glow */
+        .shooting-star::after {
+            content: '';
+            position: absolute;
+            width: 120px;
+            height: 8px;
+            background: linear-gradient(
+                to right,
+                rgba(255,200,100,0.4) 0%,
+                rgba(255,150,80,0.2) 20%,
+                rgba(200,100,150,0.1) 50%,
+                transparent 100%
+            );
+            transform: translateX(-100%) translateY(-2.5px);
+            top: 0px;
+            filter: blur(2px);
+        }
+
+        @keyframes shoot1 {
+            0% { opacity: 0; transform: translate(0, 0) rotate(-35deg); }
+            1% { opacity: 1; }
+            12% { opacity: 0.8; }
+            15% { opacity: 0; transform: translate(450px, 315px) rotate(-35deg); }
+            100% { opacity: 0; }
+        }
+        @keyframes shoot2 {
+            0% { opacity: 0; transform: translate(0, 0) rotate(-42deg); }
+            1% { opacity: 1; }
+            14% { opacity: 0.7; }
+            18% { opacity: 0; transform: translate(480px, 430px) rotate(-42deg); }
+            100% { opacity: 0; }
+        }
+        @keyframes shoot3 {
+            0% { opacity: 0; transform: translate(0, 0) rotate(-30deg); }
+            2% { opacity: 1; }
+            16% { opacity: 0.6; }
+            20% { opacity: 0; transform: translate(520px, 300px) rotate(-30deg); }
+            100% { opacity: 0; }
+        }
+        @keyframes shoot4 {
+            0% { opacity: 0; transform: translate(0, 0) rotate(-38deg); }
+            1% { opacity: 1; }
+            10% { opacity: 0.9; }
+            13% { opacity: 0; transform: translate(400px, 310px) rotate(-38deg); }
+            100% { opacity: 0; }
+        }
+
+        .shooting-star:nth-child(1) { top: 8%; left: 35%; animation: shoot1 9s ease-out 2s infinite; }
+        .shooting-star:nth-child(2) { top: 18%; left: 60%; animation: shoot2 14s ease-out 7s infinite; }
+        .shooting-star:nth-child(3) { top: 5%; left: 15%; animation: shoot3 18s ease-out 12s infinite; }
+        .shooting-star:nth-child(4) { top: 22%; left: 75%; animation: shoot4 11s ease-out 20s infinite; }
+        .shooting-star:nth-child(5) { top: 12%; left: 48%; animation: shoot1 16s ease-out 28s infinite; }
+
+        /* Rocket */
+        .rocket-container {
+            position: absolute;
+            bottom: 18%;
+            left: 6%;
+            width: 120px;
+            height: 120px;
+            z-index: 20;
+            animation: rocketFlight 36s linear infinite;
+        }
+
+        .rocket-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform: rotate(45deg);
+            animation: rocketVibration 0.15s linear infinite;
+        }
+
+        /* Pure CSS Rocket - no image needed */
+        .rocket-body {
+            position: absolute;
+            width: 40px;
+            height: 80px;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(
+                90deg,
+                #d0d5dd 0%,
+                #f0f2f5 25%,
+                #ffffff 50%,
+                #f0f2f5 75%,
+                #c8cdd5 100%
+            );
+            border-radius: 50% 50% 20% 20% / 70% 70% 15% 15%;
+            box-shadow: 
+                inset 4px 0 8px rgba(255,255,255,0.8),
+                inset -4px 0 8px rgba(0,0,0,0.1),
+                0 0 25px rgba(255, 200, 100, 0.4);
+        }
+
+        /* Rocket nose cone */
+        .rocket-nose {
+            position: absolute;
+            width: 40px;
+            height: 36px;
+            left: 50%;
+            top: calc(50% - 56px);
+            transform: translateX(-50%);
+            background: linear-gradient(
+                90deg,
+                #cc3333 0%,
+                #ff4444 30%,
+                #ff6666 50%,
+                #ff4444 70%,
+                #cc3333 100%
+            );
+            border-radius: 50% 50% 40% 40% / 100% 100% 40% 40%;
+            box-shadow: inset 4px 0 6px rgba(255,255,255,0.4);
+        }
+
+        /* Rocket window */
+        .rocket-window {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            left: 50%;
+            top: calc(50% - 16px);
+            transform: translateX(-50%);
+            background: radial-gradient(
+                circle at 30% 30%,
+                #a8d8ff 0%,
+                #4a90c2 50%,
+                #2a5080 100%
+            );
+            border-radius: 50%;
+            border: 3px solid #888;
+            box-shadow: 
+                inset 2px 2px 4px rgba(255,255,255,0.8),
+                0 0 10px rgba(100, 180, 255, 0.5);
+        }
+
+        /* Rocket fins */
+        .rocket-fin {
+            position: absolute;
+            width: 24px;
+            height: 36px;
+            bottom: calc(50% - 36px);
+            background: linear-gradient(
+                to bottom,
+                #cc3333 0%,
+                #aa2222 100%
+            );
+            clip-path: polygon(100% 0%, 100% 100%, 0% 100%);
+        }
+
+        .rocket-fin-left {
+            left: calc(50% - 32px);
+            transform: scaleX(-1);
+        }
+
+        .rocket-fin-right {
+            right: calc(50% - 32px);
+        }
+
+        .rocket-fin-center {
+            position: absolute;
+            width: 12px;
+            height: 28px;
+            left: 50%;
+            bottom: calc(50% - 30px);
+            transform: translateX(-50%);
+            background: linear-gradient(
+                90deg,
+                #aa2222 0%,
+                #dd4444 50%,
+                #aa2222 100%
+            );
+            clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+        }
+
+        /* Engine nozzle */
+        .rocket-nozzle {
+            position: absolute;
+            width: 20px;
+            height: 16px;
+            left: 50%;
+            bottom: calc(50% - 46px);
+            transform: translateX(-50%);
+            background: linear-gradient(
+                90deg,
+                #444 0%,
+                #666 50%,
+                #444 100%
+            );
+            border-radius: 0 0 40% 40%;
+        }
+
+        /* Main engine flame - more realistic with mach diamonds */
+        .rocket-flame {
+            position: absolute;
+            bottom: calc(50% - 130px);
+            left: 50%;
+            transform: translateX(-50%);
+            width: 34px;
+            height: 95px;
+            background: linear-gradient(
+                to bottom,
+                rgba(255, 255, 255, 1) 0%,
+                rgba(200, 220, 255, 1) 5%,
+                rgba(255, 255, 220, 1) 12%,
+                rgba(255, 230, 120, 1) 22%,
+                rgba(255, 180, 60, 0.95) 38%,
+                rgba(255, 120, 30, 0.85) 52%,
+                rgba(255, 70, 15, 0.6) 70%,
+                rgba(200, 50, 10, 0.3) 85%,
+                transparent 100%
+            );
+            border-radius: 35% 35% 50% 50% / 25% 25% 75% 75%;
+            filter: blur(0.8px);
+            animation: mainFlame 0.04s ease-in-out infinite;
+        }
+
+        /* Mach diamond shock pattern */
+        .rocket-flame::before {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 18px;
+            height: 70px;
+            background: 
+                /* Mach diamonds */
+                radial-gradient(ellipse 100% 15% at 50% 20%, rgba(255,255,255,0.9) 0%, transparent 70%),
+                radial-gradient(ellipse 80% 12% at 50% 40%, rgba(255,255,255,0.7) 0%, transparent 70%),
+                radial-gradient(ellipse 60% 10% at 50% 58%, rgba(255,255,255,0.5) 0%, transparent 70%),
+                linear-gradient(
+                    to bottom,
+                    rgba(200, 220, 255, 1) 0%,
+                    rgba(255, 255, 255, 1) 15%,
+                    rgba(255, 250, 180, 0.98) 35%,
+                    rgba(255, 220, 120, 0.9) 55%,
+                    rgba(255, 180, 80, 0.7) 75%,
+                    transparent 100%
+                );
+            border-radius: 40% 40% 50% 50% / 25% 25% 75% 75%;
+            animation: innerFlame 0.035s ease-in-out infinite alternate;
+        }
+
+        /* Outer flame glow with turbulence */
+        .rocket-flame::after {
+            content: '';
+            position: absolute;
+            top: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 28px;
+            height: 120px;
+            background: linear-gradient(
+                to bottom,
+                rgba(255, 140, 50, 0.65) 0%,
+                rgba(255, 100, 30, 0.5) 25%,
+                rgba(255, 70, 20, 0.35) 45%,
+                rgba(200, 60, 30, 0.2) 65%,
+                rgba(150, 50, 40, 0.1) 80%,
+                transparent 100%
+            );
+            border-radius: 30% 30% 50% 50%;
+            filter: blur(5px);
+            animation: outerFlame 0.06s ease-in-out infinite;
+        }
+
+        /* Engine glow - heat radiation */
+        .rocket-glow {
+            position: absolute;
+            bottom: calc(50% - 170px);
+            left: 50%;
+            transform: translateX(-50%);
+            width: 140px;
+            height: 200px;
+            background: radial-gradient(
+                ellipse at center top,
+                rgba(255, 180, 80, 0.5) 0%,
+                rgba(255, 120, 40, 0.3) 25%,
+                rgba(255, 80, 20, 0.15) 45%,
+                transparent 65%
+            );
+            filter: blur(15px);
+            animation: glowPulse 0.1s ease-in-out infinite alternate;
+        }
+
+        /* Exhaust trail */
+        .rocket-trail {
+            position: absolute;
+            bottom: calc(50% - 180px);
+            left: 50%;
+            transform: translateX(-50%);
+            width: 16px;
+            height: 300px;
+            background: linear-gradient(
+                to bottom,
+                rgba(255, 200, 120, 0.5) 0%,
+                rgba(255, 160, 80, 0.35) 15%,
+                rgba(255, 120, 60, 0.2) 35%,
+                rgba(200, 180, 200, 0.12) 55%,
+                rgba(150, 150, 180, 0.06) 75%,
+                transparent 100%
+            );
+            filter: blur(5px);
+            animation: trailWave 0.2s ease-in-out infinite;
+        }
+
+        /* Smoke/vapor effect */
+        .rocket-smoke {
+            position: absolute;
+            bottom: calc(50% - 100px);
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 300px;
+            opacity: 0.5;
+            background: 
+                radial-gradient(ellipse at 30% 25%, rgba(255, 220, 180, 0.08) 0%, transparent 40%),
+                radial-gradient(ellipse at 70% 35%, rgba(255, 200, 150, 0.06) 0%, transparent 35%),
+                radial-gradient(ellipse at 40% 55%, rgba(220, 200, 180, 0.05) 0%, transparent 30%),
+                radial-gradient(ellipse at 60% 75%, rgba(200, 200, 220, 0.04) 0%, transparent 25%);
+            filter: blur(12px);
+            animation: smokeFloat 0.4s ease-in-out infinite;
+        }
+
+        /* Continuous flight path - from Earth to Moon landing */
+        @keyframes rocketFlight {
+            0% {
+                bottom: 18%;
+                left: 6%;
+                opacity: 0;
+                transform: scale(0.18);
+            }
+            3% {
+                bottom: 22%;
+                left: 10%;
+                opacity: 1;
+                transform: scale(0.25);
+            }
+            8% {
+                bottom: 30%;
+                left: 18%;
+                opacity: 1;
+                transform: scale(0.35);
+            }
+            15% {
+                bottom: 40%;
+                left: 28%;
+                opacity: 1;
+                transform: scale(0.45);
+            }
+            24% {
+                bottom: 50%;
+                left: 40%;
+                opacity: 1;
+                transform: scale(0.55);
+            }
+            35% {
+                bottom: 60%;
+                left: 52%;
+                opacity: 1;
+                transform: scale(0.6);
+            }
+            46% {
+                bottom: 68%;
+                left: 62%;
+                opacity: 1;
+                transform: scale(0.58);
+            }
+            58% {
+                bottom: 76%;
+                left: 72%;
+                opacity: 1;
+                transform: scale(0.5);
+            }
+            70% {
+                bottom: 83%;
+                left: 80%;
+                opacity: 1;
+                transform: scale(0.38);
+            }
+            82% {
+                bottom: 88%;
+                left: 85%;
+                opacity: 1;
+                transform: scale(0.28);
+            }
+            92% {
+                bottom: 91%;
+                left: 88%;
+                opacity: 1;
+                transform: scale(0.18);
+            }
+            /* Land on moon surface */
+            98% {
+                bottom: 93%;
+                left: 89.5%;
+                opacity: 1;
+                transform: scale(0.12);
+            }
+            100% {
+                bottom: 93%;
+                left: 89.5%;
+                opacity: 0;
+                transform: scale(0.12);
+            }
+        }
+
+        /* Subtle vibration from engine thrust */
+        @keyframes rocketVibration {
+            0% { transform: rotate(45deg) translate(0, 0); }
+            25% { transform: rotate(45deg) translate(0.5px, -0.3px); }
+            50% { transform: rotate(45deg) translate(-0.3px, 0.5px); }
+            75% { transform: rotate(45deg) translate(-0.5px, -0.2px); }
+            100% { transform: rotate(45deg) translate(0.3px, 0.3px); }
+        }
+
+        @keyframes mainFlame {
+            0% { height: 76px; width: 30px; opacity: 0.95; }
+            25% { height: 88px; width: 34px; opacity: 1; }
+            50% { height: 80px; width: 28px; opacity: 0.97; }
+            75% { height: 92px; width: 32px; opacity: 1; }
+            100% { height: 84px; width: 30px; opacity: 0.98; }
+        }
+
+        @keyframes innerFlame {
+            0% { height: 52px; opacity: 1; }
+            100% { height: 60px; opacity: 0.95; }
+        }
+
+        @keyframes outerFlame {
+            0% { height: 96px; opacity: 0.5; transform: translateX(-50%) scaleX(1); }
+            33% { height: 110px; opacity: 0.6; transform: translateX(-48%) scaleX(1.1); }
+            66% { height: 100px; opacity: 0.55; transform: translateX(-52%) scaleX(0.9); }
+            100% { height: 104px; opacity: 0.58; transform: translateX(-50%) scaleX(1.05); }
+        }
+
+        @keyframes glowPulse {
+            0% { opacity: 0.6; transform: translateX(-50%) scale(1); }
+            100% { opacity: 0.8; transform: translateX(-50%) scale(1.1); }
+        }
+
+        @keyframes trailWave {
+            0% { height: 280px; opacity: 0.45; transform: translateX(-50%) scaleX(1); }
+            33% { height: 320px; opacity: 0.55; transform: translateX(-48%) scaleX(0.85); }
+            66% { height: 300px; opacity: 0.5; transform: translateX(-52%) scaleX(0.95); }
+            100% { height: 290px; opacity: 0.48; transform: translateX(-50%) scaleX(1.05); }
+        }
+
+        /* ===== SATELLITES ===== */
+        .satellite {
+            position: absolute;
+            z-index: 15;
+            transform-origin: center center;
+        }
+
+        /* Satellite 1 - ISS-like low orbit */
+        .satellite-1 {
+            width: 24px;
+            height: 8px;
+            animation: satelliteOrbit1 45s linear infinite;
+        }
+
+        .satellite-1 .sat-body {
+            position: absolute;
+            width: 10px;
+            height: 6px;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(
+                180deg,
+                #e8e8e8 0%,
+                #c0c0c0 30%,
+                #888 60%,
+                #666 100%
+            );
+            border-radius: 2px;
+            box-shadow: 
+                0 0 2px rgba(255,255,255,0.5),
+                inset 0 1px 0 rgba(255,255,255,0.4);
+        }
+
+        .satellite-1 .solar-panel {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 10px;
+            height: 22px;
+            background: linear-gradient(
+                90deg,
+                #1a237e 0%,
+                #283593 15%,
+                #1a237e 30%,
+                #283593 45%,
+                #1a237e 60%,
+                #283593 75%,
+                #1a237e 90%,
+                #283593 100%
+            );
+            border: 0.5px solid #5c6bc0;
+            box-shadow: 
+                0 0 3px rgba(100, 150, 255, 0.4),
+                inset 0 0 2px rgba(255,255,255,0.1);
+        }
+
+        .satellite-1 .solar-panel.left {
+            left: -2px;
+            border-radius: 1px 0 0 1px;
+        }
+
+        .satellite-1 .solar-panel.right {
+            right: -2px;
+            border-radius: 0 1px 1px 0;
+        }
+
+        .satellite-1 .antenna {
+            position: absolute;
+            width: 1px;
+            height: 4px;
+            background: linear-gradient(to top, #999, #eee);
+            left: 50%;
+            top: -2px;
+            transform: translateX(-50%);
+        }
+
+        .satellite-1 .antenna::after {
+            content: '';
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: radial-gradient(circle, #fff 0%, #aaa 100%);
+            border-radius: 50%;
+            top: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* Satellite 1 sunlight reflection flash */
+        .satellite-1::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            left: 0;
+            top: 0;
+            background: radial-gradient(circle at 60% 40%, rgba(255,255,255,0.8) 0%, transparent 60%);
+            opacity: 0;
+            animation: satFlare1 45s ease-in-out infinite;
+        }
+
+        /* Satellite 2 - Communications satellite higher orbit */
+        .satellite-2 {
+            width: 16px;
+            height: 6px;
+            animation: satelliteOrbit2 72s linear infinite;
+            animation-delay: -20s;
+        }
+
+        .satellite-2 .sat-body {
+            position: absolute;
+            width: 6px;
+            height: 5px;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(
+                180deg,
+                #d4af37 0%,
+                #b8860b 40%,
+                #8b6914 100%
+            );
+            border-radius: 1px;
+            box-shadow: 0 0 2px rgba(255,215,0,0.3);
+        }
+
+        .satellite-2 .solar-panel {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 7px;
+            height: 14px;
+            background: linear-gradient(
+                90deg,
+                #0d47a1 0%,
+                #1565c0 20%,
+                #0d47a1 40%,
+                #1565c0 60%,
+                #0d47a1 80%,
+                #1565c0 100%
+            );
+            border: 0.5px solid #42a5f5;
+            box-shadow: 0 0 2px rgba(66, 165, 245, 0.3);
+        }
+
+        .satellite-2 .solar-panel.left {
+            left: -1px;
+            border-radius: 1px 0 0 1px;
+        }
+
+        .satellite-2 .solar-panel.right {
+            right: -1px;
+            border-radius: 0 1px 1px 0;
+        }
+
+        .satellite-2 .dish {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: radial-gradient(ellipse at 30% 30%, #fff 0%, #ccc 50%, #888 100%);
+            border-radius: 50%;
+            left: 50%;
+            bottom: -1px;
+            transform: translateX(-50%) rotateX(60deg);
+            box-shadow: 0 1px 1px rgba(0,0,0,0.3);
+        }
+
+        /* Satellite 2 glint */
+        .satellite-2::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            left: 0;
+            top: 0;
+            background: radial-gradient(circle at 40% 30%, rgba(255,255,255,0.9) 0%, transparent 50%);
+            opacity: 0;
+            animation: satFlare2 72s ease-in-out infinite;
+            animation-delay: -20s;
+        }
+
+        /* Orbital path animations - curved realistic paths */
+        @keyframes satelliteOrbit1 {
+            0% {
+                top: 75%;
+                left: -5%;
+                transform: scale(0.6) rotate(-5deg);
+                opacity: 0;
+            }
+            3% {
+                opacity: 1;
+            }
+            15% {
+                top: 55%;
+                left: 20%;
+                transform: scale(0.75) rotate(0deg);
+            }
+            30% {
+                top: 38%;
+                left: 40%;
+                transform: scale(0.9) rotate(3deg);
+            }
+            50% {
+                top: 28%;
+                left: 60%;
+                transform: scale(1) rotate(5deg);
+            }
+            70% {
+                top: 22%;
+                left: 78%;
+                transform: scale(0.85) rotate(3deg);
+            }
+            85% {
+                top: 18%;
+                left: 92%;
+                transform: scale(0.7) rotate(0deg);
+            }
+            97% {
+                opacity: 1;
+            }
+            100% {
+                top: 15%;
+                left: 105%;
+                transform: scale(0.6) rotate(-3deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes satelliteOrbit2 {
+            0% {
+                top: 45%;
+                left: 105%;
+                transform: scale(0.5) rotate(8deg);
+                opacity: 0;
+            }
+            3% {
+                opacity: 0.9;
+            }
+            20% {
+                top: 35%;
+                left: 80%;
+                transform: scale(0.6) rotate(5deg);
+            }
+            40% {
+                top: 28%;
+                left: 55%;
+                transform: scale(0.7) rotate(2deg);
+            }
+            60% {
+                top: 25%;
+                left: 35%;
+                transform: scale(0.65) rotate(-2deg);
+            }
+            80% {
+                top: 30%;
+                left: 15%;
+                transform: scale(0.55) rotate(-5deg);
+            }
+            97% {
+                opacity: 0.9;
+            }
+            100% {
+                top: 40%;
+                left: -5%;
+                transform: scale(0.5) rotate(-8deg);
+                opacity: 0;
+            }
+        }
+
+        /* Sunlight reflection flares - happens when angle is right */
+        @keyframes satFlare1 {
+            0%, 25% { opacity: 0; }
+            28% { opacity: 0.9; }
+            32% { opacity: 0; }
+            55%, 58% { opacity: 0; }
+            60% { opacity: 0.7; }
+            63% { opacity: 0; }
+            100% { opacity: 0; }
+        }
+
+        @keyframes satFlare2 {
+            0%, 40% { opacity: 0; }
+            43% { opacity: 0.8; }
+            47% { opacity: 0; }
+            75% { opacity: 0; }
+            78% { opacity: 0.6; }
+            82% { opacity: 0; }
+            100% { opacity: 0; }
+        }
+
+        @keyframes smokeFloat {
+            0% { opacity: 0.4; transform: translateX(-50%) translateY(0) scale(1); }
+            50% { opacity: 0.55; transform: translateX(-48%) translateY(5px) scale(1.05); }
+            100% { opacity: 0.45; transform: translateX(-52%) translateY(2px) scale(0.98); }
+        }
+    </style>
+</head>
+<body>
+    <div class="sky">
+        <!-- Background stars (distant/dim) -->
+        <canvas id="bgStarCanvas"></canvas>
+        
+        <!-- Milky Way band -->
+        <div class="milky-way"></div>
+        
+        <!-- Cosmic dust clouds -->
+        <div class="cosmic-dust"></div>
+        
+        <!-- Galaxy -->
+        <canvas id="galaxyCanvas"></canvas>
+        
+        <!-- Foreground stars (closer/brighter) -->
+        <canvas id="fgStarCanvas"></canvas>
+        
+        <!-- Zodiacal light -->
+        <div class="zodiacal-light"></div>
+        
+        <!-- Moon -->
+        <div class="moon-container">
+            <div class="moon-outer-glow"></div>
+            <div class="moon-glow"></div>
+            <div class="moon-corona"></div>
+            <div class="moon">
+                <div class="moon-surface">
+                    <div class="maria maria-1"></div>
+                    <div class="maria maria-2"></div>
+                    <div class="maria maria-3"></div>
+                    <div class="maria maria-4"></div>
+                    <div class="maria maria-5"></div>
+                    <div class="crater crater-1"></div>
+                    <div class="crater crater-2"></div>
+                    <div class="crater crater-3"></div>
+                    <div class="crater crater-4"></div>
+                    <div class="crater crater-5"></div>
+                    <div class="crater crater-6"></div>
+                    <div class="crater crater-7"></div>
+                    <div class="crater crater-8"></div>
+                    <div class="crater crater-9"></div>
+                    <div class="crater crater-10"></div>
+                </div>
+                <div class="moon-texture"></div>
+                <div class="moon-earthshine"></div>
+            </div>
+        </div>
+        
+        <!-- Airglow -->
+        <div class="airglow"></div>
+        
+        <!-- Atmosphere -->
+        <div class="atmosphere"></div>
+        
+        <!-- Shooting stars / Meteors -->
+        <div class="shooting-star"><div class="meteor-head"></div></div>
+        <div class="shooting-star"><div class="meteor-head"></div></div>
+        <div class="shooting-star"><div class="meteor-head"></div></div>
+        <div class="shooting-star"><div class="meteor-head"></div></div>
+        <div class="shooting-star"><div class="meteor-head"></div></div>
+
+        <!-- Earth in bottom-left corner -->
+        <div class="earth-container">
+            <div class="earth-outer-glow"></div>
+            <div class="earth-atmosphere"></div>
+            <div class="earth">
+                <div class="earth-surface">
+                    <!-- Continents -->
+                    <div class="continent-na"></div>
+                    <div class="continent-sa"></div>
+                    <div class="continent-eu-af"></div>
+                    <div class="continent-asia"></div>
+                    <div class="continent-aus"></div>
+                    <!-- Ice caps -->
+                    <div class="ice-cap-north"></div>
+                    <div class="ice-cap-south"></div>
+                </div>
+                <!-- Clouds -->
+                <div class="earth-clouds"></div>
+                <!-- Twilight glow at terminator -->
+                <div class="earth-twilight"></div>
+                <!-- Day/night terminator -->
+                <div class="earth-shadow"></div>
+                <!-- City lights on night side -->
+                <div class="earth-lights"></div>
+                <!-- Ocean specular highlight -->
+                <div class="earth-specular"></div>
+                <!-- Launch site glow -->
+                <div class="launch-site"></div>
+            </div>
+        </div>
+
+        <!-- Rocket flying from Earth to Moon -->
+        <div class="rocket-container">
+            <div class="rocket-wrapper">
+                <div class="rocket-smoke"></div>
+                <div class="rocket-trail"></div>
+                <div class="rocket-glow"></div>
+                <div class="rocket-flame"></div>
+                <div class="rocket-body"></div>
+                <div class="rocket-nose"></div>
+                <div class="rocket-window"></div>
+                <div class="rocket-fin rocket-fin-left"></div>
+                <div class="rocket-fin rocket-fin-right"></div>
+                <div class="rocket-fin-center"></div>
+                <div class="rocket-nozzle"></div>
+            </div>
+        </div>
+
+        <!-- Satellites -->
+        <!-- Satellite 1: ISS-style with large solar panels -->
+        <div class="satellite satellite-1">
+            <div class="solar-panel left"></div>
+            <div class="sat-body"></div>
+            <div class="antenna"></div>
+            <div class="solar-panel right"></div>
+        </div>
+
+        <!-- Satellite 2: Communications satellite -->
+        <div class="satellite satellite-2">
+            <div class="solar-panel left"></div>
+            <div class="sat-body"></div>
+            <div class="dish"></div>
+            <div class="solar-panel right"></div>
+        </div>
+    </div>
+
+    <script>
+        // Canvas setup
+        const bgCanvas = document.getElementById('bgStarCanvas');
+        const fgCanvas = document.getElementById('fgStarCanvas');
+        const galaxyCanvas = document.getElementById('galaxyCanvas');
+        const bgCtx = bgCanvas.getContext('2d');
+        const fgCtx = fgCanvas.getContext('2d');
+        const galaxyCtx = galaxyCanvas.getContext('2d');
+
+        let width, height;
+        let stars = [];
+        let twinkleStars = [];
+        
+        // Moon position for exclusion zone
+        const moonX = 0.9;
+        const moonY = 0.1;
+        const moonRadius = 0.12;
+        
+        // Earth position for exclusion zone (bottom-left corner)
+        const earthX = 0.05;
+        const earthY = 0.92;
+        const earthRadius = 0.22;
+
+        function resize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            bgCanvas.width = fgCanvas.width = galaxyCanvas.width = width;
+            bgCanvas.height = fgCanvas.height = galaxyCanvas.height = height;
+            init();
+        }
+
+        // Realistic star colors based on spectral class
+        function getStarColor(temp) {
+            // temp: 0-1 maps to M (red) -> O (blue)
+            if (temp < 0.15) return { r: 255, g: 180, b: 130 }; // M - Red
+            if (temp < 0.30) return { r: 255, g: 210, b: 170 }; // K - Orange
+            if (temp < 0.55) return { r: 255, g: 244, b: 230 }; // G - Yellow-white
+            if (temp < 0.75) return { r: 255, g: 255, b: 255 }; // F - White
+            if (temp < 0.90) return { r: 220, g: 235, b: 255 }; // A - Blue-white
+            return { r: 180, g: 210, b: 255 }; // O/B - Blue
+        }
+
+        // Check if point is near moon
+        function isNearMoon(x, y, buffer = 0) {
+            const dx = x / width - moonX;
+            const dy = y / height - moonY;
+            return Math.sqrt(dx * dx + dy * dy) < moonRadius + buffer;
+        }
+        
+        // Check if point is near Earth
+        function isNearEarth(x, y, buffer = 0) {
+            const dx = x / width - earthX;
+            const dy = y / height - earthY;
+            return Math.sqrt(dx * dx + dy * dy) < earthRadius + buffer;
+        }
+
+        // Create background stars (very dim, distant) - realistic magnitude distribution
+        function createBackgroundStars() {
+            bgCtx.clearRect(0, 0, width, height);
+            const count = Math.floor(width * height / 700);
+            
+            for (let i = 0; i < count; i++) {
+                const x = Math.random() * width;
+                const y = Math.random() * height;
+                
+                if (isNearMoon(x, y, 0.05) || isNearEarth(x, y, 0.05)) continue;
+                
+                // Realistic magnitude distribution - many more dim stars
+                const magRand = Math.pow(Math.random(), 0.6);
+                const size = 0.15 + magRand * 0.7;
+                const brightness = 0.08 + magRand * 0.35;
+                const temp = Math.random();
+                const color = getStarColor(temp);
+                
+                bgCtx.beginPath();
+                bgCtx.arc(x, y, size, 0, Math.PI * 2);
+                bgCtx.fillStyle = `rgba(${color.r}, ${color.g}, ${color.b}, ${brightness})`;
+                bgCtx.fill();
+            }
+        }
+
+        // Create foreground stars (brighter, with glow) - realistic distribution
+        function createForegroundStars() {
+            stars = [];
+            twinkleStars = [];
+            const count = Math.floor(width * height / 2800);
+            
+            for (let i = 0; i < count; i++) {
+                const x = Math.random() * width;
+                const y = Math.random() * height;
+                
+                if (isNearMoon(x, y, 0.08) || isNearEarth(x, y, 0.08)) continue;
+                
+                // Realistic magnitude distribution using power law
+                const magRand = Math.pow(Math.random(), 1.5);
+                let size, brightness, glowSize;
+                
+                if (magRand < 0.65) {
+                    // Faint stars (most common)
+                    size = 0.7 + Math.random() * 0.5;
+                    brightness = 0.45 + Math.random() * 0.25;
+                    glowSize = size * 2.2;
+                } else if (magRand < 0.92) {
+                    // Medium stars
+                    size = 1.1 + Math.random() * 0.9;
+                    brightness = 0.65 + Math.random() * 0.25;
+                    glowSize = size * 3.5;
+                } else {
+                    // Bright stars (rare)
+                    size = 2.2 + Math.random() * 1.8;
+                    brightness = 0.88 + Math.random() * 0.12;
+                    glowSize = size * 5.5;
+                }
+                
+                // Temperature distribution - more K/G class stars (realistic)
+                const tempRand = Math.random();
+                let temp;
+                if (tempRand < 0.03) temp = 0.92 + Math.random() * 0.08; // O/B class (rare, blue)
+                else if (tempRand < 0.10) temp = 0.78 + Math.random() * 0.12; // A class (blue-white)
+                else if (tempRand < 0.25) temp = 0.58 + Math.random() * 0.17; // F class (white)
+                else if (tempRand < 0.50) temp = 0.35 + Math.random() * 0.20; // G class (yellow-white, like Sun)
+                else if (tempRand < 0.75) temp = 0.18 + Math.random() * 0.12; // K class (orange)
+                else temp = Math.random() * 0.15; // M class (most common, red)
+                
+                const color = getStarColor(temp);
+                
+                const star = { 
+                    x, y, size, brightness, glowSize, 
+                    color: {...color}, 
+                    baseColor: {...color},
+                    baseBrightness: brightness 
+                };
+                stars.push(star);
+                
+                // Stars twinkle more when low on horizon (more atmosphere)
+                const horizonFactor = y / height;
+                const twinkleChance = 0.35 + horizonFactor * 0.3;
+                if (Math.random() < twinkleChance) {
+                    star.twinkleSpeed = 0.3 + Math.random() * 2.8;
+                    star.twinklePhase = Math.random() * Math.PI * 2;
+                    // Brighter scintillation near horizon (atmospheric effect)
+                    star.scintillate = (horizonFactor > 0.55) && Math.random() < 0.6;
+                    twinkleStars.push(star);
+                }
+            }
+        }
+
+        // Draw a single star with glow and diffraction spikes for bright ones
+        function drawStar(ctx, star) {
+            const { x, y, size, brightness, glowSize, color } = star;
+            
+            // Outer glow (atmospheric scattering)
+            const gradient = ctx.createRadialGradient(x, y, 0, x, y, glowSize);
+            gradient.addColorStop(0, `rgba(${color.r}, ${color.g}, ${color.b}, ${brightness * 0.85})`);
+            gradient.addColorStop(0.2, `rgba(${color.r}, ${color.g}, ${color.b}, ${brightness * 0.45})`);
+            gradient.addColorStop(0.4, `rgba(${color.r}, ${color.g}, ${color.b}, ${brightness * 0.2})`);
+            gradient.addColorStop(0.7, `rgba(${color.r}, ${color.g}, ${color.b}, ${brightness * 0.08})`);
+            gradient.addColorStop(1, 'transparent');
+            
+            ctx.beginPath();
+            ctx.arc(x, y, glowSize, 0, Math.PI * 2);
+            ctx.fillStyle = gradient;
+            ctx.fill();
+            
+            // Diffraction spikes for bright stars (creates realistic telescope-like effect)
+            if (size > 1.8 && brightness > 0.7) {
+                const spikeLength = size * 6;
+                const spikeWidth = size * 0.3;
+                const alpha = brightness * 0.35;
+                
+                ctx.save();
+                ctx.translate(x, y);
+                
+                // Draw 4-point diffraction spike
+                for (let i = 0; i < 4; i++) {
+                    ctx.rotate(Math.PI / 4);
+                    const spikeGrad = ctx.createLinearGradient(0, -spikeLength, 0, spikeLength);
+                    spikeGrad.addColorStop(0, 'transparent');
+                    spikeGrad.addColorStop(0.4, `rgba(${color.r}, ${color.g}, ${color.b}, ${alpha * 0.5})`);
+                    spikeGrad.addColorStop(0.5, `rgba(255, 255, 255, ${alpha})`);
+                    spikeGrad.addColorStop(0.6, `rgba(${color.r}, ${color.g}, ${color.b}, ${alpha * 0.5})`);
+                    spikeGrad.addColorStop(1, 'transparent');
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(-spikeWidth, -spikeLength);
+                    ctx.lineTo(spikeWidth, -spikeLength);
+                    ctx.lineTo(spikeWidth * 0.3, 0);
+                    ctx.lineTo(spikeWidth, spikeLength);
+                    ctx.lineTo(-spikeWidth, spikeLength);
+                    ctx.lineTo(-spikeWidth * 0.3, 0);
+                    ctx.closePath();
+                    ctx.fillStyle = spikeGrad;
+                    ctx.fill();
+                }
+                
+                ctx.restore();
+            }
+            
+            // Star core with subtle color gradient
+            const coreGrad = ctx.createRadialGradient(x, y, 0, x, y, size);
+            coreGrad.addColorStop(0, `rgba(255, 255, 255, ${brightness})`);
+            coreGrad.addColorStop(0.4, `rgba(${Math.min(255, color.r + 50)}, ${Math.min(255, color.g + 50)}, ${Math.min(255, color.b + 50)}, ${brightness})`);
+            coreGrad.addColorStop(1, `rgba(${color.r}, ${color.g}, ${color.b}, ${brightness * 0.8})`);
+            
+            ctx.beginPath();
+            ctx.arc(x, y, size, 0, Math.PI * 2);
+            ctx.fillStyle = coreGrad;
+            ctx.fill();
+            
+            // Bright center for larger stars
+            if (size > 1.5) {
+                ctx.beginPath();
+                ctx.arc(x, y, size * 0.35, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, brightness * 1.1)})`;
+                ctx.fill();
+            }
+        }
+
+        // Draw spiral galaxy (Andromeda-like) with smooth rotation
+        // Pre-render galaxy to offscreen canvas for performance
+        let galaxyOffscreen = null;
+        let galaxyOffscreenCtx = null;
+        let galaxyRotation = 0;
+        let galaxySize = 0;
+        let galaxyTilt = 0.25;
+        
+        // Galaxy position
+        const galaxyParams = {
+            x: 0.22,
+            y: 0.32,
+            sizeMultiplier: 0.18,
+            tilt: 0.25,
+            baseRotation: -0.4
+        };
+
+        function createGalaxyOffscreen() {
+            galaxySize = Math.min(width, height) * galaxyParams.sizeMultiplier;
+            const canvasSize = galaxySize * 3; // Extra space for rotation
+            
+            galaxyOffscreen = document.createElement('canvas');
+            galaxyOffscreen.width = canvasSize;
+            galaxyOffscreen.height = canvasSize;
+            galaxyOffscreenCtx = galaxyOffscreen.getContext('2d');
+            
+            const cx = canvasSize / 2;
+            const cy = canvasSize / 2;
+            const tilt = galaxyParams.tilt;
+            
+            // Draw galaxy centered on offscreen canvas
+            galaxyOffscreenCtx.save();
+            galaxyOffscreenCtx.translate(cx, cy);
+            
+            // Galaxy core glow (multiple layers for realism)
+            for (let layer = 5; layer >= 0; layer--) {
+                const layerSize = galaxySize * (0.08 + layer * 0.04);
+                const gradient = galaxyOffscreenCtx.createRadialGradient(0, 0, 0, 0, 0, layerSize);
+                const alpha = 0.15 - layer * 0.02;
+                
+                gradient.addColorStop(0, `rgba(255, 252, 235, ${alpha + 0.12})`);
+                gradient.addColorStop(0.2, `rgba(255, 248, 220, ${alpha + 0.05})`);
+                gradient.addColorStop(0.4, `rgba(255, 240, 200, ${alpha})`);
+                gradient.addColorStop(0.7, `rgba(255, 230, 180, ${alpha * 0.4})`);
+                gradient.addColorStop(1, 'transparent');
+                
+                galaxyOffscreenCtx.beginPath();
+                galaxyOffscreenCtx.ellipse(0, 0, layerSize, layerSize * tilt, 0, 0, Math.PI * 2);
+                galaxyOffscreenCtx.fillStyle = gradient;
+                galaxyOffscreenCtx.fill();
+            }
+            
+            // Inner bright core
+            const innerCore = galaxyOffscreenCtx.createRadialGradient(0, 0, 0, 0, 0, galaxySize * 0.06);
+            innerCore.addColorStop(0, 'rgba(255, 255, 250, 0.45)');
+            innerCore.addColorStop(0.5, 'rgba(255, 250, 230, 0.2)');
+            innerCore.addColorStop(1, 'transparent');
+            
+            galaxyOffscreenCtx.beginPath();
+            galaxyOffscreenCtx.ellipse(0, 0, galaxySize * 0.06, galaxySize * 0.06 * tilt, 0, 0, Math.PI * 2);
+            galaxyOffscreenCtx.fillStyle = innerCore;
+            galaxyOffscreenCtx.fill();
+            
+            // Spiral arms
+            const armCount = 2;
+            const armStars = 2800;
+            
+            for (let arm = 0; arm < armCount; arm++) {
+                const armOffset = (arm / armCount) * Math.PI * 2;
+                
+                for (let i = 0; i < armStars; i++) {
+                    const t = i / armStars;
+                    const angle = armOffset + t * Math.PI * 3 + (Math.random() - 0.5) * 0.8;
+                    const radius = galaxySize * (0.08 + t * 0.9) * (0.7 + Math.random() * 0.6);
+                    
+                    const armWidth = (0.1 + t * 0.15) * galaxySize;
+                    const perpOffset = (Math.random() - 0.5) * armWidth;
+                    
+                    const x = Math.cos(angle) * radius + Math.cos(angle + Math.PI/2) * perpOffset;
+                    const y = (Math.sin(angle) * radius + Math.sin(angle + Math.PI/2) * perpOffset) * tilt;
+                    
+                    const distFromCenter = Math.sqrt(x*x + y*y/tilt/tilt) / galaxySize;
+                    const brightness = Math.max(0.05, (1 - distFromCenter * 0.7) * (0.3 + Math.random() * 0.4));
+                    const size = Math.random() * 1.2 + 0.3;
+                    
+                    let color;
+                    if (distFromCenter < 0.3) {
+                        color = { r: 255, g: 245 + Math.random() * 10, b: 200 + Math.random() * 30 };
+                    } else if (Math.random() < 0.25) {
+                        color = { r: 150 + Math.random() * 50, g: 180 + Math.random() * 50, b: 255 };
+                    } else {
+                        color = { r: 255, g: 250, b: 240 };
+                    }
+                    
+                    galaxyOffscreenCtx.beginPath();
+                    galaxyOffscreenCtx.arc(x, y, size, 0, Math.PI * 2);
+                    galaxyOffscreenCtx.fillStyle = `rgba(${color.r}, ${color.g}, ${color.b}, ${brightness})`;
+                    galaxyOffscreenCtx.fill();
+                    
+                    // Add glow to blue stars
+                    if (color.b === 255 && brightness > 0.3) {
+                        galaxyOffscreenCtx.beginPath();
+                        galaxyOffscreenCtx.arc(x, y, size * 3, 0, Math.PI * 2);
+                        galaxyOffscreenCtx.fillStyle = `rgba(150, 180, 255, ${brightness * 0.12})`;
+                        galaxyOffscreenCtx.fill();
+                    }
+                }
+            }
+            
+            // Dust lanes
+            for (let arm = 0; arm < armCount; arm++) {
+                const armOffset = (arm / armCount) * Math.PI * 2 + 0.2;
+                
+                for (let i = 0; i < 350; i++) {
+                    const t = i / 350;
+                    const angle = armOffset + t * Math.PI * 2.8;
+                    const radius = galaxySize * (0.15 + t * 0.7);
+                    
+                    const x = Math.cos(angle) * radius;
+                    const y = Math.sin(angle) * radius * tilt;
+                    
+                    const dustSize = 2 + Math.random() * 4;
+                    const alpha = 0.03 + Math.random() * 0.04;
+                    
+                    galaxyOffscreenCtx.beginPath();
+                    galaxyOffscreenCtx.arc(x, y, dustSize, 0, Math.PI * 2);
+                    galaxyOffscreenCtx.fillStyle = `rgba(5, 8, 15, ${alpha})`;
+                    galaxyOffscreenCtx.fill();
+                }
+            }
+            
+            // Halo stars
+            for (let i = 0; i < 450; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const radius = galaxySize * (0.3 + Math.random() * 0.8);
+                const x = Math.cos(angle) * radius * (0.8 + Math.random() * 0.4);
+                const y = Math.sin(angle) * radius * tilt * (0.8 + Math.random() * 0.4);
+                
+                const brightness = 0.1 + Math.random() * 0.15;
+                const size = 0.3 + Math.random() * 0.5;
+                
+                galaxyOffscreenCtx.beginPath();
+                galaxyOffscreenCtx.arc(x, y, size, 0, Math.PI * 2);
+                galaxyOffscreenCtx.fillStyle = `rgba(255, 250, 240, ${brightness})`;
+                galaxyOffscreenCtx.fill();
+            }
+            
+            // Outer glow
+            const outerGlow = galaxyOffscreenCtx.createRadialGradient(0, 0, galaxySize * 0.3, 0, 0, galaxySize * 1.3);
+            outerGlow.addColorStop(0, 'transparent');
+            outerGlow.addColorStop(0.4, 'rgba(180, 200, 255, 0.018)');
+            outerGlow.addColorStop(0.7, 'rgba(150, 170, 255, 0.008)');
+            outerGlow.addColorStop(1, 'transparent');
+            
+            galaxyOffscreenCtx.beginPath();
+            galaxyOffscreenCtx.ellipse(0, 0, galaxySize * 1.3, galaxySize * 1.3 * tilt, 0, 0, Math.PI * 2);
+            galaxyOffscreenCtx.fillStyle = outerGlow;
+            galaxyOffscreenCtx.fill();
+            
+            galaxyOffscreenCtx.restore();
+        }
+
+        function drawGalaxy() {
+            if (!galaxyOffscreen) {
+                createGalaxyOffscreen();
+            }
+            
+            galaxyCtx.clearRect(0, 0, width, height);
+            
+            const gx = width * galaxyParams.x;
+            const gy = height * galaxyParams.y;
+            
+            // Very slow rotation - one full rotation takes about 10 minutes (like real cosmic scale)
+            galaxyRotation += 0.00012;
+            
+            galaxyCtx.save();
+            galaxyCtx.translate(gx, gy);
+            galaxyCtx.rotate(galaxyParams.baseRotation + galaxyRotation);
+            
+            // Draw the pre-rendered galaxy (centered)
+            galaxyCtx.drawImage(
+                galaxyOffscreen, 
+                -galaxyOffscreen.width / 2, 
+                -galaxyOffscreen.height / 2
+            );
+            
+            galaxyCtx.restore();
+        }
+
+        // Render all foreground stars
+        function renderForegroundStars() {
+            fgCtx.clearRect(0, 0, width, height);
+            stars.forEach(star => drawStar(fgCtx, star));
+        }
+
+        function init() {
+            createBackgroundStars();
+            createForegroundStars();
+            galaxyOffscreen = null; // Force recreate galaxy on resize
+            createGalaxyOffscreen();
+            renderForegroundStars();
+        }
+
+        // Initialize
+        resize();
+        window.addEventListener('resize', () => {
+            resize();
+            galaxyOffscreen = null;
+        });
+        
+        // Main animation loop - optimized for performance
+        let lastStarUpdate = 0;
+        let lastColorShift = 0;
+        
+        function mainLoop(time) {
+            // Update twinkling stars every 50ms for smooth animation
+            if (time - lastStarUpdate > 50) {
+                lastStarUpdate = time;
+                
+                twinkleStars.forEach(star => {
+                    // Brightness scintillation
+                    star.twinklePhase += star.twinkleSpeed * 0.05;
+                    const twinkle = Math.sin(star.twinklePhase) * 0.35 + 0.65;
+                    star.brightness = star.baseBrightness * twinkle;
+                    
+                    // Color scintillation (atmospheric refraction effect) - subtle color shifts
+                    if (star.scintillate && time - lastColorShift > 200) {
+                        const shift = Math.sin(star.twinklePhase * 0.7) * 15;
+                        star.color = {
+                            r: Math.min(255, Math.max(0, star.baseColor.r + shift)),
+                            g: star.baseColor.g,
+                            b: Math.min(255, Math.max(0, star.baseColor.b - shift * 0.5))
+                        };
+                    }
+                });
+                
+                if (time - lastColorShift > 200) lastColorShift = time;
+                
+                renderForegroundStars();
+            }
+            
+            // Galaxy rotation - just rotating pre-rendered image (very fast)
+            drawGalaxy();
+            
+            requestAnimationFrame(mainLoop);
+        }
+        
+        requestAnimationFrame(mainLoop);
+
+        // Subtle parallax on mouse move
+        let targetX = 0, targetY = 0;
+        let currentX = 0, currentY = 0;
+        
+        document.addEventListener('mousemove', (e) => {
+            targetX = (e.clientX / width - 0.5) * 15;
+            targetY = (e.clientY / height - 0.5) * 15;
+        });
+
+        function updateParallax() {
+            currentX += (targetX - currentX) * 0.05;
+            currentY += (targetY - currentY) * 0.05;
+            
+            bgCanvas.style.transform = `translate(${currentX * 0.3}px, ${currentY * 0.3}px)`;
+            fgCanvas.style.transform = `translate(${currentX * 0.6}px, ${currentY * 0.6}px)`;
+            galaxyCanvas.style.transform = `translate(${currentX * 0.4}px, ${currentY * 0.4}px)`;
+            
+            requestAnimationFrame(updateParallax);
+        }
+        updateParallax();
+    </script>
+</body>
+</html>
